@@ -151,25 +151,24 @@ def _transcribe(
         gate.note("empty", count, content_s, audio, sample_rate)
         return
     print(f"[{count}] {text}")
-    if _classify(text, count):
-        _print_matches(found(text))
+    _print_matches(found(text))
+    _classify(text, count)
     if active:
         gate.note("sent", count, content_s, audio, sample_rate)
 
 
-def _classify(text: str, count: int) -> bool:
-    """Print the classifier lines. False skips phrase hits after a failed call."""
+def _classify(text: str, count: int) -> None:
+    """Print the classifier lines after any phrase hits."""
     if _blank(text) or not JevConfig().listener_enabled:
-        return True
+        return
     try:
         decision = classify(text)
     except RuntimeError as exc:
         print(exc)
         _note_warning(count, str(exc))
-        return False
+        return
     print(decision.answer)
     print(f"confidence {decision.confidence:.2f}")
-    return True
 
 
 def _note_warning(count: int, sentence: str) -> None:

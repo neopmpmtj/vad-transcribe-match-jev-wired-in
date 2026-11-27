@@ -1,6 +1,6 @@
 # User guide
 
-This guide gets `python -m vad` running and explains the voice-activity settings you can change. The program listens on the default microphone, sends each finished phrase to OpenAI, and prints the transcript. It then prints whether that transcript is exactly one request. A listed phrase in that transcript is printed underneath.
+This guide gets `python -m vad` running and explains the voice-activity settings you can change. The program listens on the default microphone, sends each finished phrase to OpenAI, and prints the transcript. A listed phrase in that transcript is printed underneath. It then prints whether that transcript is exactly one request.
 
 You need Python 3.12 or newer, a working microphone, and an OpenAI API key. The key stays in `src/transcribe/.env` on this machine. Do not commit it.
 
@@ -59,15 +59,17 @@ Speak a phrase, then stop. After about 2 seconds of silence the terminal prints:
 [1] voice started
 [1] silence
 [1] Okay, go.
+okay go
 yes
 confidence 0.92
-okay go
 ```
 
-`voice started` means the listener accepted speech. `silence` means the 2 second pause ended the phrase. The next line is the transcript. The two lines after it are Jev's answer: `yes` or `no`, then `confidence` and a score from `0.00` to `1.00`. A `yes` and a `no` both still print phrase hits. If a configured phrase is in that transcript, it is printed on its own line. Two or more matches are printed as a list:
+`voice started` means the listener accepted speech. `silence` means the 2 second pause ended the phrase. The next line is the transcript. If a configured phrase is in that transcript, it is printed on its own line. Jev's answer comes after that hit: `yes` or `no`, then `confidence` and a score from `0.00` to `1.00`. The answer does not change the phrase hits already printed. Two or more matches are printed as a list, and the answer follows the list:
 
 ```
 ['okay go', 'Pamela off,']
+yes
+confidence 0.92
 ```
 
 The microphone is not read while OpenAI or TypeSafe is answering, so the next phrase starts after those lines appear. Ctrl+C stops the program. A phrase that has not reached silence is not sent.
@@ -114,8 +116,8 @@ Each of these is printed on its own, and the listener waits for the next phrase.
 - A rate limit, a server error, a key that cannot use the model, or another OpenAI status prints one short sentence of the same kind. The listener then waits for the next phrase.
 - A phrase you can see in the transcript is not printed underneath. Check the trailing comma, and check that the words are next to each other in the transcript.
 - `Room level` stays near `0.0001` or `0.0002`. The operating-system input volume is low. Raise the default microphone volume before changing listener settings. On this machine the built-in digital microphone has been seen at about one third volume.
-- After `silence`, the program is sending the phrase to OpenAI, then to TypeSafe. A wait longer than a minute on either call prints that service's network sentence. The next `voice started` comes after the printed lines, or after a failure sentence.
-- A TypeSafe failure prints one sentence, the same sentences listed in `src/jev/README.md`. That sentence is appended to `src/jev/jev.log` with the time and the utterance number. The line has no transcript text. Phrase hits for that phrase are skipped, and the listener waits for the next phrase. The file is not committed. If the log cannot be written, one `WARNING` is printed on the error stream and the screen sentence stays.
+- After `silence`, the program sends the phrase to OpenAI, prints any phrase hit, then sends the transcript to TypeSafe. A wait longer than a minute on either call prints that service's network sentence. The next `voice started` comes after the printed lines, or after a failure sentence.
+- A TypeSafe failure prints one sentence after the phrase hits, the same sentences listed in `src/jev/README.md`. That sentence is appended to `src/jev/jev.log` with the time and the utterance number. The line has no transcript text. The listener waits for the next phrase. The file is not committed. If the log cannot be written, one `WARNING` is printed on the error stream and the screen sentence stays.
 
 ## Voice activity and settings
 

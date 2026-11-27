@@ -46,9 +46,9 @@ The score runs from `0.00` to `1.00`. It is how far the probability of yes sits 
 
 ## In the listener
 
-`python -m vad` prints the same two lines after the transcript and before any phrase hit. A `yes` and a `no` both still print phrase hits. A blank transcript is not sent.
+`python -m vad` prints the same two lines after the transcript and after any phrase hit. The answer does not change those hits. A blank transcript is not sent.
 
-A failure prints the same sentence this command prints. The listener appends that sentence to `src/jev/jev.log` with the time and the utterance number, skips phrase hits for that phrase, and keeps listening. The line has no transcript text. The file is not committed. This command does not write it.
+A failure prints the same sentence this command prints, after the phrase hits. The listener appends that sentence to `src/jev/jev.log` with the time and the utterance number, and keeps listening. The line has no transcript text. The file is not committed. This command does not write it.
 
 If the log cannot be written, the listener prints one `WARNING` on the error stream. The sentence on the screen stays.
 
