@@ -2,10 +2,11 @@
 
 ```mermaid
 flowchart LR
-  vad[VAD] --> transcribe[TRANSCRIBE] --> match[MATCH-STRING] --> jev[JEV]
+  vad[VAD] --> transcribe[TRANSCRIBE] --> match[MATCH-STRING]
+  match -->|no hit| jev[JEV]
 ```
 
-This program listens on the default microphone, waits until a phrase ends, sends that audio to OpenAI, and prints the transcript. If the transcript contains a phrase you listed, it prints that phrase. It then asks Jev whether that transcript is exactly one request, and prints the answer.
+This program listens on the default microphone, waits until a phrase ends, sends that audio to OpenAI, and prints the transcript. If the transcript contains a phrase you listed, it prints that phrase and does not ask Jev. With no listed phrase, it asks Jev whether that transcript is exactly one request, and prints the answer.
 
 The audio stays in memory. Ctrl+C stops the program and does not send a phrase that has not finished.
 
@@ -22,8 +23,8 @@ The single-request classifier is described in [src/jev/README.md](src/jev/README
 3. [`src/vad/onset.py`](src/vad/onset.py) waits for 5 voiced frames in a row before speech counts as started. The terminal prints `voice started`.
 4. [`src/record`](src/record) keeps the 1.5 seconds of audio from before that moment, then keeps capturing until 2 seconds of silence. The loudest sample is scaled to 0.45 so a quiet microphone is still usable. No wav file is written.
 5. [`src/transcribe`](src/transcribe) sends that audio to OpenAI `gpt-transcribe` and prints the text. The microphone is not read while the request runs.
-6. [`src/phrase_match`](src/phrase_match) looks for the phrases in its config. One hit prints that phrase. Several hits print them as a list. No hit prints nothing else.
-7. [`src/jev`](src/jev) asks whether the transcript is exactly one request and prints `yes` or `no`, then `confidence` and a score. The microphone is not read while that request runs. The answer does not change the phrase hits already printed. `listener_enabled` in [`src/jev/config.py`](src/jev/config.py) is `True`. Set it to `False` and run `python -m vad` again to skip this call. A blank transcript is not sent. A failed call prints one sentence, appends that sentence to `src/jev/jev.log`, and the listener waits for the next phrase. The log is not committed.
+6. [`src/phrase_match`](src/phrase_match) looks for the phrases in its config. One hit prints that phrase. Several hits print them as a list. A hit ends the phrase here. No hit prints nothing else.
+7. [`src/jev`](src/jev) runs only when step 6 found nothing. It asks whether the transcript is exactly one request and prints `yes` or `no`, then `confidence` and a score. The microphone is not read while that request runs. `listener_enabled` in [`src/jev/config.py`](src/jev/config.py) is `True`. Set it to `False` and run `python -m vad` again to skip this call. A blank transcript is not sent. A failed call prints one sentence, appends that sentence to `src/jev/jev.log`, and the listener waits for the next phrase. The log is not committed.
 
 The listener then waits for the next phrase.
 
@@ -108,7 +109,7 @@ Matching ignores case, accents, and punctuation. The words must appear next to e
 
 These live in [`src/jev/config.py`](src/jev/config.py). The question, the cutoff, and the two cases are described in [`src/jev/README.md`](src/jev/README.md).
 
-- `listener_enabled` `True`. Set `False` to skip the classifier inside `python -m vad`. The transcript is still printed, and phrase matching still runs. `python -m jev` does not read this switch.
+- `listener_enabled` `True`. Set `False` to skip the classifier inside `python -m vad`. A listed phrase also skips it while the switch stays `True`. The transcript is still printed, and phrase matching still runs. `python -m jev` does not read this switch.
 - A failed call writes one line to `src/jev/jev.log`: the time, the utterance number, and the sentence printed on screen. The line has no transcript text. If that file cannot be written, the listener prints one `WARNING` on the error stream and leaves the screen sentence as it is.
 
 The TypeSafe key and address live in `src/jev/.env`, which is not committed.

@@ -151,14 +151,16 @@ def _transcribe(
         gate.note("empty", count, content_s, audio, sample_rate)
         return
     print(f"[{count}] {text}")
-    _print_matches(found(text))
-    _classify(text, count)
+    matches = found(text)
+    _print_matches(matches)
+    if not matches:
+        _classify(text, count)
     if active:
         gate.note("sent", count, content_s, audio, sample_rate)
 
 
 def _classify(text: str, count: int) -> None:
-    """Print the classifier lines after any phrase hits."""
+    """Print the classifier lines when no listed phrase was found."""
     if _blank(text) or not JevConfig().listener_enabled:
         return
     try:

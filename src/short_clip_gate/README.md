@@ -32,18 +32,16 @@ A clip that was sent, and came back blank or only whitespace, prints a different
 [2] Empty transcript
 ```
 
-A clip with text prints the transcript, then any listed phrase, then the classifier lines:
+A clip with a listed phrase prints the transcript, then that phrase. Jev is not called:
 
 ```
 [3] voice started
 [3] silence
 [3] Okay, go.
 okay go
-yes
-confidence 0.92
 ```
 
-The row is still `sent`. A classifier failure prints one sentence after the phrase hits, and the row is still `sent`.
+A clip with text and no listed phrase prints the transcript, then the classifier lines. The row is still `sent` in both cases. A classifier failure prints one sentence, and the row is still `sent`.
 
 An API error from transcription still prints the error and returns to listening. That clip adds no database row.
 

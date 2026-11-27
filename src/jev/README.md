@@ -2,7 +2,7 @@
 
 This command asks Jev whether one entry is exactly one request. It prints `yes` or `no`, then a confidence score. It does not listen to the microphone.
 
-The listener calls the same classifier after each transcript when `listener_enabled` in `src/jev/config.py` is `True`. That switch starts as `True`. Set it to `False` and run `python -m vad` again to skip the call. This command does not read the switch.
+The listener calls the same classifier after a transcript when `listener_enabled` in `src/jev/config.py` is `True` and the transcript contains no listed phrase. A phrase hit skips the call. That switch starts as `True`. Set it to `False` and run `python -m vad` again to skip the call on every transcript. This command does not read the switch.
 
 The question, the cutoff, and the listener switch are in `src/jev/config.py`. Change a value, save, and run the command again.
 
@@ -46,9 +46,9 @@ The score runs from `0.00` to `1.00`. It is how far the probability of yes sits 
 
 ## In the listener
 
-`python -m vad` prints the same two lines after the transcript and after any phrase hit. The answer does not change those hits. A blank transcript is not sent.
+`python -m vad` prints the same two lines after the transcript when no listed phrase was found. A phrase hit is printed and the classifier is not called. A blank transcript is not sent.
 
-A failure prints the same sentence this command prints, after the phrase hits. The listener appends that sentence to `src/jev/jev.log` with the time and the utterance number, and keeps listening. The line has no transcript text. The file is not committed. This command does not write it.
+A failure prints the same sentence this command prints. The listener appends that sentence to `src/jev/jev.log` with the time and the utterance number, and keeps listening. The line has no transcript text. The file is not committed. This command does not write it.
 
 If the log cannot be written, the listener prints one `WARNING` on the error stream. The sentence on the screen stays.
 
